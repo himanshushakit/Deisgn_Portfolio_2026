@@ -121,7 +121,7 @@ export default function AccelerationGate() {
   const videoRef = useRef(null)
 
   useEffect(() => {
-    if (typeof window.gtag === 'function') window.gtag('event', 'gpu_acceleration_blocked')
+    if (typeof window.gtag === 'function') window.gtag('event', 'acceleration_fallback')
   }, [])
 
   // The declarative `autoPlay` attribute doesn't reliably kick in once React manages the
@@ -135,10 +135,13 @@ export default function AccelerationGate() {
 
   const handleCopy = async () => {
     if (!settings.path) return
+    // Fires on the tap itself, not gated on the clipboard write succeeding — the count should
+    // reflect intent to copy, not clipboard-API mechanics (which can silently refuse on some
+    // browsers/contexts even though the tap and the user's intent were both real).
+    if (typeof window.gtag === 'function') window.gtag('event', 'accerlation_fallback_copy_path')
     try {
       await navigator.clipboard.writeText(settings.path)
       setCopied(true)
-      if (typeof window.gtag === 'function') window.gtag('event', 'gpu_settings_path_copied')
       setTimeout(() => setCopied(false), 2000)
     } catch (e) {
       // Clipboard API can refuse (permissions, insecure context) — the breadcrumb text alone still works.
