@@ -126,6 +126,160 @@ html.is-mobile-viewport.is-booting body { overflow: hidden; }
   .loader-subtitle { font-size: 18px; }
 }
 
+/* ============================================================================
+   ACCELERATION GATE — full-screen replacement for the 3D scene when the browser is rendering
+   WebGL in software (hardware acceleration off, or no GPU driver reachable at all). See
+   src/components/AccelerationGate.jsx and src/utils/gpuAcceleration.js. Figma: "When graphic
+   accerelation off- Desktop" (node 307:354, 1512x859) — reproduced responsively here (Figma's
+   130px top offset is a fixed-frame value; this centers instead so it holds up at any window
+   size) rather than pixel-matched to that one frame.
+   ============================================================================ */
+.accel-gate {
+  position: fixed;
+  inset: 0;
+  z-index: 300;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  /* flex-start + top padding (not `justify-content: center`) so content taller than a short
+     viewport (e.g. an 800px-tall laptop window, once the instructions panel is revealed) stays
+     reachable by scrolling — centered flex content that overflows can push its top edge above
+     the scrollable area with no way to scroll back up to it in some browsers. Also closer to the
+     Figma spec, which top-anchors this frame (130px from the top) rather than centering it. */
+  justify-content: flex-start;
+  gap: 24px;
+  padding: clamp(40px, 10vh, 130px) 24px 60px;
+  background: #121212;
+  color: #fff;
+  font-family: 'Alan Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  text-align: center;
+}
+.accel-gate-window {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 10px;
+  width: min(770px, 90vw);
+  padding: 10px;
+  border: 0.5px solid #fff;
+  border-radius: 4px;
+  box-sizing: border-box;
+}
+.accel-gate-dots {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  padding-left: 2px;
+}
+.accel-gate-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+}
+.accel-gate-dot-red { background: #ff5f57; }
+.accel-gate-dot-yellow { background: #ffbd2e; }
+.accel-gate-dot-green { background: #28c840; }
+.accel-gate-video {
+  display: block;
+  width: 100%;
+  aspect-ratio: 750 / 425;
+  object-fit: cover;
+  border-radius: 2px;
+  background: #000;
+}
+.accel-gate-text {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+}
+.accel-gate-title {
+  font-weight: 300;
+  font-size: 24px;
+  color: #fff;
+  margin: 0;
+  max-width: min(770px, 90vw);
+}
+/* Per-browser settings breadcrumb (e.g. "Chrome Settings > System > Use Graphics Acceleration >
+   Relaunch Chrome"), shown immediately — no click-to-reveal step (revision 2026-08-26: the
+   original click-to-reveal + settings screenshot read as an abrupt extra step and looked bad at
+   in-browser scale, so both were dropped in favor of always-visible text). */
+.accel-gate-breadcrumb {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  column-gap: 12px;
+  row-gap: 10px;
+  max-width: min(900px, 92vw);
+}
+.accel-gate-breadcrumb-item {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-weight: 300;
+  font-size: 16px;
+  color: #fff;
+  white-space: nowrap;
+}
+.accel-gate-chevron {
+  width: 20px;
+  height: 20px;
+  color: rgba(255, 255, 255, 0.5);
+  flex-shrink: 0;
+}
+.accel-gate-note {
+  font-weight: 300;
+  font-size: 15px;
+  line-height: 1.5;
+  color: rgba(255, 255, 255, 0.85);
+  margin: 0;
+  max-width: min(480px, 88vw);
+}
+.accel-gate-cta {
+  font-family: inherit;
+  font-weight: 600;
+  font-size: 18px;
+  color: #fff;
+  background: rgba(255, 255, 255, 0.1);
+  border: none;
+  padding: 12px 24px;
+  border-radius: 999px;
+  cursor: pointer;
+  transition: background 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+}
+.accel-gate-cta:hover { background: rgba(255, 255, 255, 0.16); }
+
+/* Mobile variant (IS_MOBILE_VIEWPORT, see AccelerationGate.jsx) — no breadcrumb, no button, since
+   no mobile browser exposes a "graphics acceleration" setting at all. Figma authored portrait and
+   landscape as two frames with the landscape one rotated 90° internally, but the rendered result
+   is identical either way (confirmed via Figma screenshot) — so instead of literally rotating DOM
+   content, `.accel-gate-window` is sized against whichever axis is actually tight: width in
+   portrait (plenty of height, limited width), height in landscape (plenty of width, a phone in
+   landscape is often under 430px tall). */
+.accel-gate.is-mobile {
+  justify-content: center;
+  padding: 24px;
+  gap: 16px;
+}
+.accel-gate.is-mobile .accel-gate-window {
+  width: min(328px, 84vw);
+}
+.accel-gate-title.is-mobile {
+  font-size: 12px;
+  max-width: min(328px, 84vw);
+}
+@media (orientation: landscape) {
+  .accel-gate.is-mobile .accel-gate-window {
+    width: min(328px, 60vh);
+  }
+  .accel-gate-title.is-mobile {
+    max-width: min(328px, 60vh);
+  }
+}
+
 /* Scroll hint overlay (fades out as you scroll) — Figma spec: glass pill (same convention as
    the weather selector / brand badge), Alan Sans SemiBold 10px @ 60% white, sentence case (not
    uppercase). Arrow icon is the "Scroll Down Arrows" Lottie (see .hint-arrows) instead of the
