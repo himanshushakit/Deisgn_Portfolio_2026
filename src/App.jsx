@@ -532,11 +532,16 @@ function MobileScrollDriver() {
 // is completely unaffected (still loads the original projects/ files, unchanged).
 // IS_MOBILE_VIEWPORT is resolved once at module load (utils/viewport.js), same timing as this
 // module-scope constant, so referencing it directly here (no hook, no re-render timing issue) is safe.
+// Each thumb carries a `?v=` cache-bust, same convention as GLB_URL (config/scene.js) and the
+// favicon links (index.html): browsers/CDNs cache these PNGs aggressively (himanshushakit.com's
+// CDN sends `cache-control: max-age=600`), so swapping a project's image file at the same URL
+// silently keeps serving the old one to anyone with a warm cache. Bump the relevant project's `v`
+// on every thumbnail update (desktop AND mobile variant together) — don't just replace the file.
 const PROJECTS = [
-  { thumb: asset(IS_MOBILE_VIEWPORT ? 'projects-mobile/sbnri-m.png' : 'projects/sbnri.png'), gaEvent: 'sbnri_revamp_click', url: 'https://www.figma.com/proto/jzS2IyxvAHpRGq1Tw7vZ5k/PPTs?node-id=131-12134&viewport=116%2C374%2C0.17&t=XTolNU1KEmk37Cuf-1&scaling=contain&content-scaling=fixed&page-id=131%3A12073' },
-  { thumb: asset(IS_MOBILE_VIEWPORT ? 'projects-mobile/pinelabs-m.png' : 'projects/pinelabs.png'), gaEvent: 'pinelabs_pos_click', url: 'https://www.figma.com/proto/jzS2IyxvAHpRGq1Tw7vZ5k/PPTs?page-id=656%3A14015&node-id=682-15966&viewport=364%2C303%2C0.11&t=FdEmsgQA9mLJk11a-1&scaling=contain&content-scaling=fixed' },
-  { thumb: asset(IS_MOBILE_VIEWPORT ? 'projects-mobile/pinelabs-tms-m.png' : 'projects/pinelabs-tms.png'), gaEvent: 'pinelabs_tms_click', url: 'https://www.figma.com/proto/UG9EtRhwPyYKmknhHvhEJq/Portfolio-Website?page-id=3687%3A2924&node-id=3687-3497&viewport=344%2C534%2C0.04&t=ape4QqqhklKEhhx0-1&scaling=contain&content-scaling=fixed' },
-  { thumb: asset(IS_MOBILE_VIEWPORT ? 'projects-mobile/sbnri-christmas-m.png' : 'projects/sbnri-christmas.png'), gaEvent: 'sbnri_christmas_click', url: 'https://www.figma.com/proto/RiU7UIEjiiE1YgoJYORCK6/Christmas-Bonanza-PPT?page-id=0%3A1%3Fnode-id%3D30-25930&viewport=2699%2C-1299%2C0.46&t=rNobZYksRAHUk422-1&scaling=contain&content-scaling=fixed&node-id=30-25930' },
+  { thumb: asset(IS_MOBILE_VIEWPORT ? 'projects-mobile/sbnri-m.png?v=1' : 'projects/sbnri.png?v=1'), gaEvent: 'sbnri_revamp_click', url: 'https://www.figma.com/proto/jzS2IyxvAHpRGq1Tw7vZ5k/PPTs?node-id=131-12134&viewport=116%2C374%2C0.17&t=XTolNU1KEmk37Cuf-1&scaling=contain&content-scaling=fixed&page-id=131%3A12073' },
+  { thumb: asset(IS_MOBILE_VIEWPORT ? 'projects-mobile/pinelabs-m.png?v=2' : 'projects/pinelabs.png?v=2'), gaEvent: 'pinelabs_pos_click', url: 'https://www.figma.com/proto/jzS2IyxvAHpRGq1Tw7vZ5k/PPTs?page-id=656%3A14015&node-id=682-15966&viewport=364%2C303%2C0.11&t=FdEmsgQA9mLJk11a-1&scaling=contain&content-scaling=fixed' },
+  { thumb: asset(IS_MOBILE_VIEWPORT ? 'projects-mobile/pinelabs-tms-m.png?v=1' : 'projects/pinelabs-tms.png?v=1'), gaEvent: 'pinelabs_tms_click', url: 'https://www.figma.com/proto/UG9EtRhwPyYKmknhHvhEJq/Portfolio-Website?page-id=3687%3A2924&node-id=3687-3497&viewport=344%2C534%2C0.04&t=ape4QqqhklKEhhx0-1&scaling=contain&content-scaling=fixed' },
+  { thumb: asset(IS_MOBILE_VIEWPORT ? 'projects-mobile/sbnri-christmas-m.png?v=1' : 'projects/sbnri-christmas.png?v=1'), gaEvent: 'sbnri_christmas_click', url: 'https://www.figma.com/proto/RiU7UIEjiiE1YgoJYORCK6/Christmas-Bonanza-PPT?page-id=0%3A1%3Fnode-id%3D30-25930&viewport=2699%2C-1299%2C0.46&t=rNobZYksRAHUk422-1&scaling=contain&content-scaling=fixed&node-id=30-25930' },
 ]
 
 // GA4 custom event, fired once per page load, when the visitor reaches 100% scroll — this
